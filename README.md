@@ -122,6 +122,13 @@ A failed skill upload can leave a skill in `Creating` with no published versions
 
 After deploying this storage fix, the `pdf-generator` ZIP was uploaded successfully to `proj-portfoliomanagement-private`; version `1` and its default-version reference were verified through the Skills API. This verifies skill publication, not PDF execution or agent attachment.
 
+## Generic MCP server
+
+The standalone [mcp](./mcp/README.md) component provides a small authenticated C#
+Azure Functions MCP server with `get_schema` and `execute_query` over simulated
+data, Bicep infrastructure, and a combined PowerShell deployment script.
+It is prepared for later WIQD/Copilot agent integration.
+
 ## Notes
 
 - Use a new environment for initial deployment and demo validation

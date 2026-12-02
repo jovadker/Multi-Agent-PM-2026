@@ -1,0 +1,7 @@
+**/bin/
+**/obj/
+src/local.settings.json
+.build/
+.deployment.json
+.deployment-*.json
+iac/main.json
