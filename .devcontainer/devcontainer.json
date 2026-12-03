@@ -12,5 +12,17 @@
     "ghcr.io/devcontainers/features/powershell:2": {}
   },
   "postCreateCommand": "npm install -g @microsoft/wiqd@1.2.0 && wiqd --version",
+  "customizations": {
+    "vscode": {
+      "settings": {
+        "workbench.browser.showInTitleBar": true,
+        "workbench.browser.enableRemoteProxy": true,
+        "workbench.browser.dataStorage": "workspace",
+        "workbench.externalUriOpeners": {
+          "login.microsoftonline.com": "workbench.integratedBrowser"
+        }
+      }
+    }
+  },
   "remoteUser": "vscode"
 }
