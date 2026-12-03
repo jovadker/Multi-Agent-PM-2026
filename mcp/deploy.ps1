@@ -6,6 +6,7 @@ param(
     [string]$Location = "swedencentral",
     [string]$Tenant = "caldova98029632.onmicrosoft.com",
     [string]$ServerAppId,
+    [string[]]$AllowedClientAppIds = @("6317c327-c8b8-411a-bd6e-2482e7667933"),
     [switch]$ValidateOnly
 )
 
@@ -116,9 +117,16 @@ $null = Invoke-Az @("rest", "--method", "PATCH", "--url", "https://graph.microso
 $principals = @(Invoke-Az @("ad", "sp", "list", "--filter", "appId eq '$ServerAppId'"))
 if ($principals.Count -eq 0) { $null = Invoke-Az @("ad", "sp", "create", "--id", $ServerAppId) }
 
+$clientParametersPath = Join-Path $build "allowed-clients.parameters.json"
+@{
+    '$schema'      = "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#"
+    contentVersion = "1.0.0.0"
+    parameters     = @{ allowedClientApplications = @{ value = @($AllowedClientAppIds) } }
+} | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $clientParametersPath -Encoding utf8
 $deploymentArguments = @(
     "--subscription", $SubscriptionId, "--resource-group", $ResourceGroup,
-    "--template-file", $template, "--parameters", "location=$Location", "tenantId=$tenantId", "serverAppId=$ServerAppId"
+    "--template-file", $template,
+    "--parameters", "location=$Location", "tenantId=$tenantId", "serverAppId=$ServerAppId", "@$clientParametersPath"
 )
 $null = Invoke-Az (@("deployment", "group", "validate") + $deploymentArguments)
 & az deployment group what-if @deploymentArguments --only-show-errors

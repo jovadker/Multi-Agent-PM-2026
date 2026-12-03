@@ -85,22 +85,29 @@ Done: OAuth client created and consented, client secret created on the client ap
 Developer Portal OAuth registration saved, package built (`dist/MyIQ-v<version>-<suffix>.zip`) and
 uploaded, plugin visible in Copilot Cowork, Entra token exchange succeeding.
 
-Open: a tool call from Cowork reported "Access to MyIQ Sample Data was denied" and
-the plugin as unreachable. No function execution or tool "Access denied" warning
-has been recorded in Application Insights, so the call may not reach the function
-code (cold start timeout or Easy Auth rejection).
+Open: re-test the plugin in Cowork. The earlier "Access to MyIQ Sample Data was
+denied" was reproduced directly against the server: with a valid delegated token
+(audience = server app, `scp` = `mcp.access`, correct tenant) every MCP call returned
+HTTP 403 with an empty body and the function never ran. Cause: the Function App's
+Easy Auth `allowedApplications` list was empty, so no client application was accepted.
+After adding `MyIQ Copilot Client` to the list, `initialize`, `tools/list`,
+`get_schema` and `execute_query` (`sales_summary`) all returned HTTP 200 with data
+(tested with a device-code token for that client). The allowlist is now set by
+`mcp/deploy.ps1` (`-AllowedClientAppIds`, default: the MyIQ client) through the
+`allowedClientApplications` Bicep parameter. The change was applied to the live app
+manually; the updated template has not been deployed yet.
+
+Cowork may have two MyIQ packages (`T_242e82b8-…` 1.0.0 and `T_dd863c13-…` 1.0.2),
+because uploading a second package does not update the first. No supported API or admin
+center action deleted them; use the 1.0.2 entry. `Get-CopilotPackages.ps1` lists them.
 
 Diagnostics: the diagnostic setting `myiq-auth-logs` sends
 `AppServiceAuthenticationLogs` from the Function App to the Log Analytics
-workspace `azlog4oyl72fqi4key`, to show why Easy Auth accepts or rejects a call.
-It adds a small ingestion cost; delete the setting when no longer needed. Lessons
-learned: the client secret must be created on `MyIQ Copilot Client`, not on the
-server app; Entra sign-in logs (interactive and non-interactive) show token
-exchange errors such as `AADSTS7000215`.
-
-Still to do: compare `toolDescription.json` with the live `tools/list` response and
-verify both tool calls. The `execute_query` input schema in `toolDescription.json`
-mirrors the one declared in `mcp/src/Program.cs`.
+workspace `azlog4oyl72fqi4key`. It never showed a row, even for the 403s, so it did
+not help; delete it to avoid cost. Lessons learned: the client secret must be created
+on `MyIQ Copilot Client`, not on the server app; Entra sign-in logs (interactive and
+non-interactive) show token exchange errors such as `AADSTS7000215`; the function
+execution count metric (`OnDemandFunctionExecutionCount`) shows whether any tool ran.
 
 The WIQD plugin is available, but its CLI was not found on PATH and its
 compatibility check did not find an eligible version through the configured

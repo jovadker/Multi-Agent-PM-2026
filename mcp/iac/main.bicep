@@ -4,6 +4,8 @@ param location string = 'swedencentral'
 param environmentName string = 'genericmcp'
 param tenantId string
 param serverAppId string
+@description('Client application IDs (for example a Copilot OAuth client) whose tokens Easy Auth accepts. An empty list rejects every client application with HTTP 403.')
+param allowedClientApplications array = []
 
 var token = uniqueString(subscription().id, resourceGroup().id, location, environmentName)
 var tags = { component: 'generic-mcp' }
@@ -252,6 +254,9 @@ module app 'br/public:avm/res/web/site:0.21.0' = {
               }
               validation: {
                 allowedAudiences: [serverAppId, 'api://${serverAppId}']
+                defaultAuthorizationPolicy: {
+                  allowedApplications: allowedClientApplications
+                }
               }
             }
           }
