@@ -1,0 +1,42 @@
+{
+  "tools": [
+    {
+      "name": "get_schema",
+      "title": "Get Schema",
+      "description": "Describe the simulated Customers and Orders data and available fixed queries.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "annotations": {
+        "title": "Get Schema",
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "execute_query",
+      "title": "Execute Query",
+      "description": "Run list_customers, list_orders or sales_summary against simulated data. Does not execute SQL.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query_name": {
+            "type": "string",
+            "description": "A fixed sample query name, not SQL.",
+            "enum": ["list_customers", "list_orders", "sales_summary"]
+          }
+        },
+        "required": ["query_name"],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Execute Query",
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "readOnlyHint": true
+      }
+    }
+  ]
+}

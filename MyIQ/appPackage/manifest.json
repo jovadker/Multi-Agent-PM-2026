@@ -1,0 +1,51 @@
+{
+  "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.29/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.29",
+  "version": "1.0.2",
+  "id": "162a5002-a624-4f49-a929-c36eb5d715c7",
+  "developer": {
+    "name": "MyIQ",
+    "websiteUrl": "https://azfunc4oyl72fqi4key.azurewebsites.net",
+    "privacyUrl": "https://azfunc4oyl72fqi4key.azurewebsites.net",
+    "termsOfUseUrl": "https://azfunc4oyl72fqi4key.azurewebsites.net"
+  },
+  "name": {
+    "short": "MyIQ",
+    "full": "MyIQ Sample Data Plugin"
+  },
+  "description": {
+    "short": "Query simulated customer and order data.",
+    "full": "Connects Microsoft 365 Copilot to a private MCP server that exposes simulated Customers and Orders data. Ask for the data schema, a customer list, an order list or a sales summary."
+  },
+  "icons": {
+    "color": "color.png",
+    "outline": "outline.png"
+  },
+  "accentColor": "#0F6CBD",
+  "permissions": [
+    "identity",
+    "messageTeamMembers"
+  ],
+  "agentConnectors": [
+    {
+      "id": "myiq-sample-data",
+      "displayName": "MyIQ Sample Data",
+      "description": "Describes simulated Customers and Orders data and runs the fixed queries list_customers, list_orders and sales_summary. SQL is not supported.",
+      "toolSource": {
+        "remoteMcpServer": {
+          "mcpServerUrl": "https://azfunc4oyl72fqi4key.azurewebsites.net/runtime/webhooks/mcp",
+          "authorization": {
+            "type": "OAuthPluginVault",
+            "referenceId": "{{OAUTH_REFERENCE_ID}}"
+          },
+          "mcpToolDescription": {
+            "file": "toolDescription.json"
+          }
+        }
+      }
+    }
+  ],
+  "validDomains": [
+    "azfunc4oyl72fqi4key.azurewebsites.net"
+  ]
+}
