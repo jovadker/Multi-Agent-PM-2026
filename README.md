@@ -31,6 +31,16 @@ The repo currently includes the following skills under `skills/`:
 - `pdf-generator` — generates polished output for summaries and briefing packs
 - `watchlist-review` — ranks watchlist items by actionability and opportunity quality
 
+## Development container
+
+Open this repository in GitHub Codespaces or use **Dev Containers: Reopen in Container**
+in VS Code. The [dev container configuration](./.devcontainer/devcontainer.json)
+provides Node.js 24, .NET 10 SDK, Azure CLI, and PowerShell, and installs
+WIQD CLI 1.2.0 during container creation.
+Verify the installation with `wiqd --version`. Authentication and license
+acceptance are separate steps; this setup does not install WIQD host plugins
+or the VS Code extension.
+
 ## Recommended deployment option
 
 Important: the simplest and safest deployment path is to deploy the solution with the Power Platform CLI (`pac cli`) into a new environment.
